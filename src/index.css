@@ -1,31 +1,115 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, .dark-theme, .dark-theme *));
+
+:root {
+  --bg-canvas: #f4f4f6;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #ebecef;
+  --ink-primary: #111113;
+  --ink-secondary: #52525b;
+  --border-subtle: rgba(17, 17, 19, 0.12);
+  --accent-glyph: #d71921;
+  --scrollbar-track: #e9e9ee;
+  --scrollbar-thumb: #c4c4cc;
+  --scrollbar-thumb-hover: #9a9aa6;
+}
+
+.dark {
+  --bg-canvas: #000000;
+  --bg-surface: #0c0c0e;
+  --bg-surface-muted: #16161a;
+  --ink-primary: #f4f4f6;
+  --ink-secondary: #9a9aa6;
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --accent-glyph: #ff2d37;
+  --scrollbar-track: #09090b;
+  --scrollbar-thumb: #27272a;
+  --scrollbar-thumb-hover: #52525b;
+}
+
 @layer base {
+  html,
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: background-color 0.28s ease, color 0.28s ease;
   }
 
   .font-mono-num {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Custom subtle scrollbars */
+.font-nothing {
+  font-family: "Doto", "JetBrains Mono", monospace;
+  letter-spacing: -0.02em;
+}
+
+.nothing-dot-grid {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@keyframes nothing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes glyph-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.animate-nothing-rise {
+  animation: nothing-rise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-glyph-pulse {
+  animation: glyph-pulse 2.2s ease-in-out infinite;
+}
+
+/* Custom theme-aware scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--scrollbar-thumb-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    transition: none;
+  }
+  .animate-nothing-rise,
+  .animate-glyph-pulse {
+    animation: none;
+  }
 }
