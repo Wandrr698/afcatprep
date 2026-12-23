@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
-  Play,
   Target,
   Trash2,
 } from 'lucide-react';
@@ -48,7 +47,14 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
 
     const byTopic = new Map<
       string,
-      { section: SectionId; topic: string; attempted: number; correct: number; wrong: number; total: number }
+      {
+        section: SectionId;
+        topic: string;
+        attempted: number;
+        correct: number;
+        wrong: number;
+        total: number;
+      }
     >();
 
     for (const r of results) {
@@ -135,11 +141,13 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
   const recentTrend = results.slice(0, 12).reverse();
 
   return (
-    <div className="space-y-6">
+    <div className="animate-nothing-rise space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Performance Analytics & History</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="font-nothing text-2xl font-extrabold text-zinc-950 dark:text-white">
+            Analytics &amp; History
+          </h2>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Cumulative accuracy, section balance, weak-topic diagnostics, and saved questions
           </p>
         </div>
@@ -147,17 +155,19 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
         <div className="flex items-center gap-2.5">
           {bookmarkedQuestions.length > 0 && (
             <button
+              type="button"
               onClick={launchBookmarkedDrill}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-500/20 active:scale-95 dark:text-amber-300"
             >
-              <Bookmark className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+              <Bookmark className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
               <span>Practice {bookmarkedQuestions.length} Saved Qs</span>
             </button>
           )}
           {results.length > 0 && (
             <button
+              type="button"
               onClick={onClearHistory}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition hover:border-[#d71921]/40 hover:bg-[#d71921]/10 hover:text-[#d71921] active:scale-95 dark:border-white/15 dark:bg-[#0c0c0e] dark:text-zinc-300 dark:hover:border-[#ff2d37]/40 dark:hover:text-[#ff2d37]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Reset Stats</span>
@@ -167,83 +177,88 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
       </div>
 
       {results.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <BarChart3 className="mx-auto h-10 w-10 text-slate-300" />
-          <h3 className="mt-3 text-base font-bold text-slate-900">No Completed Tests Yet</h3>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Attempt a Mini AFCAT mock, Sectional Timed Test, or Topic Sprint to unlock section-wise accuracy charts, weak-area detection, and full score history.
+        <div className="rounded-3xl border border-dashed border-black/20 bg-white p-12 text-center dark:border-white/20 dark:bg-[#0c0c0e]">
+          <BarChart3 className="mx-auto h-10 w-10 text-zinc-400 dark:text-zinc-600" />
+          <h3 className="mt-3 text-base font-bold text-zinc-950 dark:text-white">
+            No Completed Tests Yet
+          </h3>
+          <p className="mx-auto mt-1 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
+            Attempt a Mini AFCAT mock, Sectional Timed Test, or Topic Sprint to unlock section-wise
+            accuracy charts, weak-area detection, and full score history.
           </p>
         </div>
       ) : (
         <>
-          {/* Summary KPIs */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Tests Completed</span>
-                <Award className="h-4 w-4 text-sky-600" />
+            <div className="rounded-3xl border border-black/10 bg-white p-4 dark:border-white/10 dark:bg-[#0c0c0e]">
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <span>Tests Done</span>
+                <Award className="h-4 w-4 text-[#d71921] dark:text-[#ff2d37]" />
               </div>
-              <div className="mt-2 text-2xl font-extrabold text-slate-900 font-mono-num">
+              <div className="font-nothing mt-2 text-3xl font-extrabold text-zinc-950 dark:text-white">
                 {results.length}
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">
-                {aggregate.totalQs} questions faced
+              <p className="mt-1 text-[11px] text-zinc-500 font-mono-num">
+                {aggregate.totalQs} Qs faced
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Cumulative Accuracy</span>
-                <Target className="h-4 w-4 text-emerald-600" />
+            <div className="rounded-3xl border border-black/10 bg-white p-4 dark:border-white/10 dark:bg-[#0c0c0e]">
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <span>Accuracy</span>
+                <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <div className="mt-2 text-2xl font-extrabold text-emerald-700 font-mono-num">
+              <div className="font-nothing mt-2 text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
                 {aggregate.overallAccuracy}%
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">
-                {aggregate.totalCorrect}✓ / {aggregate.totalWrong}✗ ({aggregate.totalAttempted} att.)
+              <p className="mt-1 text-[11px] text-zinc-500 font-mono-num">
+                {aggregate.totalCorrect}✓ / {aggregate.totalWrong}✗
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Avg Test Score %</span>
-                <CheckCircle2 className="h-4 w-4 text-indigo-600" />
+            <div className="rounded-3xl border border-black/10 bg-white p-4 dark:border-white/10 dark:bg-[#0c0c0e]">
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <span>Avg Score %</span>
+                <CheckCircle2 className="h-4 w-4 text-zinc-700 dark:text-zinc-300" />
               </div>
-              <div className="mt-2 text-2xl font-extrabold text-slate-900 font-mono-num">
+              <div className="font-nothing mt-2 text-3xl font-extrabold text-zinc-950 dark:text-white">
                 {Math.round(
                   results.reduce((acc, r) => acc + r.percentage, 0) / results.length
                 )}
                 %
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">Target AFCAT cutoff: ~52%</p>
+              <p className="mt-1 text-[11px] text-zinc-500 font-mono-num">Target: ~52%</p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Total Practice Time</span>
-                <Clock className="h-4 w-4 text-amber-600" />
+            <div className="rounded-3xl border border-black/10 bg-white p-4 dark:border-white/10 dark:bg-[#0c0c0e]">
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <span>Practice Time</span>
+                <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               </div>
-              <div className="mt-2 text-2xl font-extrabold text-slate-900 font-mono-num">
+              <div className="font-nothing mt-2 text-2xl font-extrabold text-zinc-950 dark:text-white">
                 {formatDuration(aggregate.totalTime)}
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">
-                {bookmarkedQuestions.length} saved for revision
+              <p className="mt-1 text-[11px] text-zinc-500 font-mono-num">
+                {bookmarkedQuestions.length} saved
               </p>
             </div>
           </div>
 
-          {/* Score Trend + Section Accuracy */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-6">
-              <h3 className="text-base font-bold text-slate-900">Recent Score % Trend</h3>
-              <p className="text-xs text-slate-500">Last {recentTrend.length} tests (dashed line = 52% AFCAT target)</p>
+            <div className="rounded-3xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-[#0c0c0e] lg:col-span-6">
+              <h3 className="text-base font-bold text-zinc-950 dark:text-white">
+                Recent Score % Trend
+              </h3>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Last {recentTrend.length} tests (dashed line = 52% AFCAT target)
+              </p>
 
-              <div className="mt-5 relative h-44 flex items-end gap-2 pt-4 pb-6 border-b border-slate-200">
+              <div className="relative mt-5 flex h-44 items-end gap-2 border-b border-black/15 pb-6 pt-4 dark:border-white/15">
                 <div
-                  className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-amber-500/80"
+                  className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-[#d71921]/75 dark:border-[#ff2d37]/75"
                   style={{ bottom: 'calc(24px + (100% - 40px) * 0.52)' }}
                 >
-                  <span className="absolute -top-4 right-0 text-[10px] font-semibold text-amber-700">
+                  <span className="absolute -top-4 right-0 text-[10px] font-semibold text-[#d71921] font-mono-num dark:text-[#ff2d37]">
                     52% Target
                   </span>
                 </div>
@@ -254,23 +269,24 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
                     r.percentage >= 55
                       ? 'bg-emerald-500'
                       : r.percentage >= 42
-                        ? 'bg-sky-500'
-                        : 'bg-rose-400';
+                        ? 'bg-zinc-900 dark:bg-white'
+                        : 'bg-[#d71921] dark:bg-[#ff2d37]';
                   return (
                     <button
                       key={r.id}
+                      type="button"
                       onClick={() => onOpenResult(r)}
                       title={`${r.testTitle}: ${r.score}/${r.maxScore} (${r.percentage}%)`}
-                      className="group relative flex flex-1 flex-col items-center justify-end h-full"
+                      className="group relative flex h-full flex-1 flex-col items-center justify-end"
                     >
-                      <span className="mb-1 text-[10px] font-bold text-slate-600 font-mono-num">
+                      <span className="mb-1 text-[10px] font-bold text-zinc-600 font-mono-num dark:text-zinc-300">
                         {Math.round(r.percentage)}%
                       </span>
                       <div
-                        className={`w-full max-w-[34px] rounded-t-md transition-opacity group-hover:opacity-80 ${barTone}`}
+                        className={`w-full max-w-[34px] rounded-t-lg transition-all duration-300 group-hover:opacity-80 ${barTone}`}
                         style={{ height: `${pct * 0.72}%` }}
                       />
-                      <span className="absolute -bottom-5 text-[10px] text-slate-400 font-mono-num">
+                      <span className="absolute -bottom-5 text-[10px] text-zinc-400 font-mono-num">
                         #{i + 1}
                       </span>
                     </button>
@@ -279,9 +295,13 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-6">
-              <h3 className="text-base font-bold text-slate-900">Cumulative Section Accuracy</h3>
-              <p className="text-xs text-slate-500">Performance across all 4 AFCAT exam pillars</p>
+            <div className="rounded-3xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-[#0c0c0e] lg:col-span-6">
+              <h3 className="text-base font-bold text-zinc-950 dark:text-white">
+                Cumulative Section Accuracy
+              </h3>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Performance across all 4 AFCAT exam pillars
+              </p>
 
               <div className="mt-4 space-y-3.5">
                 {(['english', 'gk', 'maths', 'reasoning'] as SectionId[]).map((secId) => {
@@ -293,16 +313,18 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
                   return (
                     <div key={secId} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-800">{meta.name}</span>
-                        <span className="text-slate-500 font-mono-num">
+                        <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+                          {meta.name}
+                        </span>
+                        <span className="text-zinc-500 font-mono-num dark:text-zinc-400">
                           {data.attempted > 0
-                            ? `${acc}% Acc (${data.correct}/${data.attempted} • ${formatDuration(data.time)})`
-                            : 'Not attempted yet'}
+                            ? `${acc}% (${data.correct}/${data.attempted} • ${formatDuration(data.time)})`
+                            : 'Not attempted'}
                         </span>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-900">
                         <div
-                          className={`h-full rounded-full ${meta.barColor}`}
+                          className={`h-full rounded-full transition-all duration-500 ${meta.barColor}`}
                           style={{ width: `${acc}%` }}
                         />
                       </div>
@@ -313,13 +335,12 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
             </div>
           </div>
 
-          {/* Topic Priority Matrix */}
           {aggregate.topicStats.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <h3 className="text-base font-bold text-slate-900">
+            <div className="rounded-3xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-[#0c0c0e]">
+              <h3 className="text-base font-bold text-zinc-950 dark:text-white">
                 Topic Accuracy Ranking (Lowest to Highest)
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Prioritize revising the top rows with lower accuracy
               </p>
 
@@ -328,22 +349,24 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
                   const meta = SECTION_META[t.section];
                   const tone =
                     t.accuracy >= 75
-                      ? 'border-emerald-200 bg-emerald-50/40'
+                      ? 'border-emerald-500/30 bg-emerald-500/10'
                       : t.accuracy >= 50
-                        ? 'border-amber-200 bg-amber-50/40'
-                        : 'border-rose-200 bg-rose-50/40';
+                        ? 'border-amber-500/30 bg-amber-500/10'
+                        : 'border-[#d71921]/30 bg-[#d71921]/10 dark:border-[#ff2d37]/30 dark:bg-[#ff2d37]/10';
                   return (
                     <div
                       key={`${t.section}-${t.topic}`}
-                      className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${tone}`}
+                      className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 ${tone}`}
                     >
                       <div className="min-w-0 pr-2">
-                        <div className="truncate text-xs font-bold text-slate-800">{t.topic}</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="truncate text-xs font-bold text-zinc-900 dark:text-white">
+                          {t.topic}
+                        </div>
+                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                           {meta.shortName} • {t.correct}/{t.attempted} right
                         </div>
                       </div>
-                      <span className="text-sm font-extrabold text-slate-900 font-mono-num">
+                      <span className="text-sm font-extrabold text-zinc-950 font-mono-num dark:text-white">
                         {t.accuracy}%
                       </span>
                     </div>
@@ -353,17 +376,18 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
             </div>
           )}
 
-          {/* Test History Table */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-base font-bold text-slate-900">Completed Test History</h3>
-            <p className="text-xs text-slate-500">
+          <div className="rounded-3xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-[#0c0c0e]">
+            <h3 className="text-base font-bold text-zinc-950 dark:text-white">
+              Completed Test History
+            </h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Click any test to reopen its complete scorecard and step-by-step solutions
             </p>
 
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs text-slate-500">
+                  <tr className="border-b border-black/10 text-xs text-zinc-500 dark:border-white/10 dark:text-zinc-400">
                     <th className="pb-2.5 font-semibold">Test Name</th>
                     <th className="pb-2.5 font-semibold">Date</th>
                     <th className="pb-2.5 text-right font-semibold">Score</th>
@@ -372,32 +396,40 @@ export const OverallAnalytics: React.FC<OverallAnalyticsProps> = ({
                     <th className="pb-2.5 text-right font-semibold">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-black/10 dark:divide-white/10">
                   {results.map((r) => (
-                    <tr key={r.id} className="hover:bg-slate-50/80">
+                    <tr
+                      key={r.id}
+                      className="transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+                    >
                       <td className="py-3 pr-3">
-                        <div className="font-semibold text-slate-900">{r.testTitle}</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="font-semibold text-zinc-950 dark:text-white">
+                          {r.testTitle}
+                        </div>
+                        <div className="text-[11px] text-zinc-500 font-mono-num dark:text-zinc-400">
                           {r.correct}✓ • {r.wrong}✗ • {r.skipped} skipped
                         </div>
                       </td>
-                      <td className="py-3 pr-3 text-xs text-slate-500">
+                      <td className="py-3 pr-3 text-xs text-zinc-500 font-mono-num dark:text-zinc-400">
                         {new Date(r.completedAt).toLocaleDateString()}
                       </td>
-                      <td className="py-3 pr-3 text-right font-bold text-slate-900 font-mono-num">
+                      <td className="py-3 pr-3 text-right font-bold text-zinc-950 font-mono-num dark:text-white">
                         {r.score}/{r.maxScore}{' '}
-                        <span className="text-xs font-normal text-slate-500">({r.percentage}%)</span>
+                        <span className="text-xs font-normal text-zinc-500">
+                          ({r.percentage}%)
+                        </span>
                       </td>
-                      <td className="py-3 pr-3 text-right font-semibold text-emerald-700 font-mono-num">
+                      <td className="py-3 pr-3 text-right font-semibold text-emerald-600 font-mono-num dark:text-emerald-400">
                         {r.accuracy}%
                       </td>
-                      <td className="py-3 pr-3 text-right text-xs text-slate-500 font-mono-num">
+                      <td className="py-3 pr-3 text-right text-xs text-zinc-500 font-mono-num dark:text-zinc-400">
                         {formatDuration(r.totalTimeSeconds)}
                       </td>
                       <td className="py-3 text-right">
                         <button
+                          type="button"
                           onClick={() => onOpenResult(r)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                          className="inline-flex items-center gap-1 rounded-full bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 active:scale-95 dark:bg-white dark:text-black"
                         >
                           <span>Analysis</span>
                           <ExternalLink className="h-3 w-3" />
