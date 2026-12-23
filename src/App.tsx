@@ -1,20 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Award,
   BookOpen,
   CheckCircle2,
   Clock,
-  Compass,
   FileCheck2,
   Flame,
-  Layers,
   Play,
   RotateCcw,
   Search,
   Shield,
   Shuffle,
   Sparkles,
-  Target,
   Zap,
 } from 'lucide-react';
 import { Navbar, NavTab } from './components/Navbar';
@@ -64,12 +60,10 @@ export function App() {
     }
   });
 
-  // Filters for Sectional & Topics
   const [sectionalFilter, setSectionalFilter] = useState<SectionId | 'all' | 'full'>('all');
   const [topicSectionFilter, setTopicSectionFilter] = useState<SectionId | 'all'>('all');
   const [topicSearch, setTopicSearch] = useState('');
 
-  // Custom Mini AFCAT builder state
   const [customPerSection, setCustomPerSection] = useState<number>(10);
   const [customFreshOnly, setCustomFreshOnly] = useState<boolean>(true);
   const [customSections, setCustomSections] = useState<SectionId[]>([
@@ -161,12 +155,15 @@ export function App() {
   };
 
   const handleClearHistory = () => {
-    if (window.confirm('Clear all completed test history and analytics? Your saved bookmarks will be kept.')) {
+    if (
+      window.confirm(
+        'Clear all completed test history and analytics? Your saved bookmarks will be kept.'
+      )
+    ) {
       setResults([]);
     }
   };
 
-  // Running CBT Exam Screen
   if (screen.kind === 'running') {
     return (
       <TestRunner
@@ -180,10 +177,9 @@ export function App() {
     );
   }
 
-  // Post-Test Result & Analysis Screen
   if (screen.kind === 'result') {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-[#f4f4f6] text-zinc-900 transition-colors duration-300 dark:bg-black dark:text-zinc-100">
         <Navbar
           activeTab={activeTab}
           onNavigate={(tab) => {
@@ -208,7 +204,10 @@ export function App() {
     if (topicSectionFilter !== 'all' && g.section !== topicSectionFilter) return false;
     if (topicSearch.trim()) {
       const q = topicSearch.trim().toLowerCase();
-      if (!g.topic.toLowerCase().includes(q) && !SECTION_META[g.section].name.toLowerCase().includes(q)) {
+      if (
+        !g.topic.toLowerCase().includes(q) &&
+        !SECTION_META[g.section].name.toLowerCase().includes(q)
+      ) {
         return false;
       }
     }
@@ -227,72 +226,85 @@ export function App() {
     });
   };
 
-  const renderTestCard = (test: TestDefinition) => {
+  const renderTestCard = (test: TestDefinition, idx = 0) => {
     const prevResult = latestResultByTestId.get(test.id);
     const secMeta = test.section ? SECTION_META[test.section] : null;
 
     return (
       <div
         key={test.id}
-        className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300 hover:shadow-sm"
+        style={{ animationDelay: `${Math.min(idx * 35, 280)}ms` }}
+        className="animate-nothing-rise flex flex-col justify-between rounded-3xl border border-black/10 bg-white p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-black/25 dark:border-white/10 dark:bg-[#0c0c0e] dark:hover:border-white/25"
       >
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               {secMeta ? (
-                <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${secMeta.badgeClass}`}>
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${secMeta.badgeClass}`}
+                >
                   {secMeta.shortName}
                 </span>
               ) : (
-                <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                <span className="rounded-full border border-black/10 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300">
                   {test.mode === 'full-pyq' ? 'Full 100 Qs' : 'All 4 Sections'}
                 </span>
               )}
               {test.badge && (
-                <span className="rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 border border-sky-200">
+                <span className="rounded-full border border-[#d71921]/25 bg-[#d71921]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#d71921] dark:border-[#ff2d37]/30 dark:text-[#ff2d37]">
                   {test.badge}
                 </span>
               )}
             </div>
             {prevResult && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200 font-mono-num">
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 font-mono-num dark:text-emerald-400">
                 <CheckCircle2 className="h-3 w-3" />
                 {prevResult.score}/{prevResult.maxScore} ({prevResult.percentage}%)
               </span>
             )}
           </div>
 
-          <h3 className="mt-3 text-base font-bold text-slate-900">{test.title}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500">{test.subtitle}</p>
+          <h3 className="mt-3.5 text-base font-bold text-zinc-950 dark:text-white">
+            {test.title}
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+            {test.subtitle}
+          </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5">
-          <div className="flex items-center gap-3 text-xs text-slate-500 font-mono-num">
+        <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-3.5 dark:border-white/10">
+          <div className="flex items-center gap-3 text-xs text-zinc-500 font-mono-num dark:text-zinc-400">
             <span className="inline-flex items-center gap-1">
-              <FileCheck2 className="h-3.5 w-3.5 text-slate-400" />
+              <FileCheck2 className="h-3.5 w-3.5 opacity-70" />
               {test.questionIds.length} Qs
             </span>
             <span className="inline-flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5 text-slate-400" />
+              <Clock className="h-3.5 w-3.5 opacity-70" />
               {test.durationMinutes}m
             </span>
-            <span>{test.questionIds.length * 3} Marks</span>
+            <span>{test.questionIds.length * 3}M</span>
           </div>
 
           <div className="flex items-center gap-2">
             {prevResult && (
               <button
+                type="button"
                 onClick={() => setScreen({ kind: 'result', result: prevResult })}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-full border border-black/15 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 active:scale-95 dark:border-white/15 dark:text-zinc-200 dark:hover:bg-white/10"
               >
                 Analysis
               </button>
             )}
             <button
+              type="button"
               onClick={() => startTest(test)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 active:scale-95 dark:bg-white dark:text-black"
             >
-              {prevResult ? <RotateCcw className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {prevResult ? (
+                <RotateCcw className="h-3.5 w-3.5" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
               <span>{prevResult ? 'Retake' : 'Start Test'}</span>
             </button>
           </div>
@@ -302,7 +314,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#f4f4f6] text-zinc-900 transition-colors duration-300 dark:bg-black dark:text-zinc-100">
       <Navbar
         activeTab={activeTab}
         onNavigate={setActiveTab}
@@ -311,34 +323,38 @@ export function App() {
       />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {/* ==================== DASHBOARD / OVERVIEW ==================== */}
         {activeTab === 'dashboard' && (
           <div className="space-y-8">
-            {/* Hero Banner */}
-            <section className="relative overflow-hidden rounded-3xl bg-slate-900 px-6 py-8 text-white shadow-md sm:px-10 sm:py-10">
+            <section className="animate-nothing-rise relative overflow-hidden rounded-[2rem] border border-black/10 bg-white px-6 py-8 sm:px-10 sm:py-10 dark:border-white/10 dark:bg-[#0c0c0e]">
+              <div className="nothing-dot-grid pointer-events-none absolute inset-0 text-zinc-950/[0.04] dark:text-white/[0.05]" />
               <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-7">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300">
-                    <Shield className="h-3.5 w-3.5" />
+                  <div className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 dark:border-white/15 dark:bg-white/5 dark:text-zinc-200">
+                    <Shield className="h-3.5 w-3.5 text-[#d71921] dark:text-[#ff2d37]" />
                     <span>AFCAT PYQ Question Bank ({BANK_STATS.yearRange})</span>
                   </div>
-                  <h1 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-4xl">
-                    Train Smarter for AFCAT with Mini Mocks &amp; Deep Analytics
+                  <h1 className="font-nothing mt-4 text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-5xl dark:text-white">
+                    Train Smarter for AFCAT.
                   </h1>
-                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                    Practice {BANK_STATS.total.toLocaleString()} authentic solved Previous Year Questions across General Awareness, Verbal Ability, Numerical Ability, and Reasoning—with official +3/−1 marking, timed sectional drills, topic mastery tracking, and complete step-by-step solutions.
+                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+                    Practice {BANK_STATS.total.toLocaleString()} authentic solved Previous Year
+                    Questions across General Awareness, Verbal Ability, Numerical Ability, and
+                    Reasoning—with official +3/−1 marking, timed sectional drills, topic mastery
+                    tracking, and complete step-by-step solutions.
                   </p>
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
                     <button
+                      type="button"
                       onClick={() => startTest(nextRecommendedMini)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-sky-400"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#d71921] px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-95 dark:bg-[#ff2d37]"
                     >
-                      <Play className="h-4 w-4 fill-slate-950" />
+                      <Play className="h-4 w-4 fill-current" />
                       <span>Start {nextRecommendedMini.title.split(' — ')[0]} (40 Qs)</span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() =>
                         startTest(
                           buildCustomMiniTest(10, attemptedQuestionIds, true, [
@@ -349,15 +365,16 @@ export function App() {
                           ])
                         )
                       }
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
+                      className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-zinc-100 px-4 py-3 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-200 active:scale-95 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
                     >
-                      <Shuffle className="h-4 w-4 text-sky-400" />
+                      <Shuffle className="h-4 w-4" />
                       <span>Generate Fresh Mini AFCAT</span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setActiveTab('topics')}
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 px-4 py-3 text-sm font-medium text-slate-200 transition hover:bg-slate-800"
+                      className="inline-flex items-center gap-2 rounded-full border border-black/10 px-4 py-3 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-white/10 dark:text-zinc-300 dark:hover:bg-white/5"
                     >
                       <BookOpen className="h-4 w-4" />
                       <span>Topic Drills</span>
@@ -365,63 +382,68 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Quick Telemetry Box */}
-                <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-800 bg-slate-950/60 p-4 lg:col-span-5">
-                  <div className="rounded-xl bg-slate-900/90 p-3.5 border border-slate-800">
-                    <div className="text-xs text-slate-400">Mini AFCAT Mocks</div>
-                    <div className="mt-1 text-2xl font-extrabold text-white font-mono-num">
+                <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+                  <div className="rounded-2xl border border-black/10 bg-[#f4f4f6] p-4 dark:border-white/10 dark:bg-black">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">Mini AFCAT Mocks</div>
+                    <div className="font-nothing mt-1 text-3xl font-extrabold text-zinc-950 dark:text-white">
                       {MINI_AFCAT_TESTS.length}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-sky-400">40 Qs • 48 mins each</div>
+                    <div className="mt-0.5 text-[11px] text-zinc-500 font-mono-num">
+                      40 Qs • 48 mins
+                    </div>
                   </div>
-                  <div className="rounded-xl bg-slate-900/90 p-3.5 border border-slate-800">
-                    <div className="text-xs text-slate-400">Sectional Timed Sets</div>
-                    <div className="mt-1 text-2xl font-extrabold text-white font-mono-num">
+                  <div className="rounded-2xl border border-black/10 bg-[#f4f4f6] p-4 dark:border-white/10 dark:bg-black">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">Sectional Sets</div>
+                    <div className="font-nothing mt-1 text-3xl font-extrabold text-zinc-950 dark:text-white">
                       {SECTIONAL_TESTS.length}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-emerald-400">All 4 sections covered</div>
+                    <div className="mt-0.5 text-[11px] text-emerald-600 font-mono-num dark:text-emerald-400">
+                      All 4 sections
+                    </div>
                   </div>
-                  <div className="rounded-xl bg-slate-900/90 p-3.5 border border-slate-800">
-                    <div className="text-xs text-slate-400">Topics Indexed</div>
-                    <div className="mt-1 text-2xl font-extrabold text-white font-mono-num">
+                  <div className="rounded-2xl border border-black/10 bg-[#f4f4f6] p-4 dark:border-white/10 dark:bg-black">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">Topics Indexed</div>
+                    <div className="font-nothing mt-1 text-3xl font-extrabold text-zinc-950 dark:text-white">
                       {TOPIC_GROUPS.length}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-amber-400">Study &amp; Sprint modes</div>
+                    <div className="mt-0.5 text-[11px] text-zinc-500 font-mono-num">
+                      Study &amp; Sprint
+                    </div>
                   </div>
-                  <div className="rounded-xl bg-slate-900/90 p-3.5 border border-slate-800">
-                    <div className="text-xs text-slate-400">Your Solved Qs</div>
-                    <div className="mt-1 text-2xl font-extrabold text-white font-mono-num">
+                  <div className="rounded-2xl border border-black/10 bg-[#f4f4f6] p-4 dark:border-white/10 dark:bg-black">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">Your Solved Qs</div>
+                    <div className="font-nothing mt-1 text-3xl font-extrabold text-zinc-950 dark:text-white">
                       {attemptedQuestionIds.size}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-400">
-                      {results.length} tests completed
+                    <div className="mt-0.5 text-[11px] text-zinc-500 font-mono-num">
+                      {results.length} completed
                     </div>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* 4 Section Quick Launch */}
             <section>
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <h2 className="text-lg font-bold text-zinc-950 dark:text-white">
                     Separate Timed Sectional Practice
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     Jump straight into a dedicated timed test for any individual AFCAT section
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('sectional')}
-                  className="text-xs font-semibold text-sky-700 hover:text-sky-900"
+                  className="text-xs font-semibold text-[#d71921] hover:underline dark:text-[#ff2d37]"
                 >
-                  View all {SECTIONAL_TESTS.length} sectional sets →
+                  View all {SECTIONAL_TESTS.length} sets →
                 </button>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {(['english', 'gk', 'maths', 'reasoning'] as SectionId[]).map((secId) => {
+                {(['english', 'gk', 'maths', 'reasoning'] as SectionId[]).map((secId, idx) => {
                   const meta = SECTION_META[secId];
                   const count = BANK_STATS.bySection[secId];
                   const firstSet = SECTIONAL_TESTS.find((t) => t.section === secId);
@@ -429,39 +451,47 @@ export function App() {
                   return (
                     <div
                       key={secId}
-                      className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                      style={{ animationDelay: `${idx * 45}ms` }}
+                      className="animate-nothing-rise flex flex-col justify-between rounded-3xl border border-black/10 bg-white p-5 transition hover:border-black/25 dark:border-white/10 dark:bg-[#0c0c0e] dark:hover:border-white/25"
                     >
                       <div>
                         <div className="flex items-center justify-between">
-                          <span className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${meta.badgeClass}`}>
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badgeClass}`}
+                          >
                             {meta.shortName}
                           </span>
-                          <span className="text-xs font-medium text-slate-400">
-                            {meta.afcatWeight} Qs in Exam
+                          <span className="text-xs font-medium text-zinc-400 font-mono-num">
+                            {meta.afcatWeight} Qs
                           </span>
                         </div>
-                        <h3 className="mt-3 text-base font-bold text-slate-900">{meta.name}</h3>
-                        <p className="mt-1 text-xs text-slate-500">
-                          {count} solved PYQs • {SECTIONAL_TESTS.filter((t) => t.section === secId).length} timed sets
+                        <h3 className="mt-3 text-base font-bold text-zinc-950 dark:text-white">
+                          {meta.name}
+                        </h3>
+                        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                          {count} PYQs •{' '}
+                          {SECTIONAL_TESTS.filter((t) => t.section === secId).length} timed sets
                         </p>
                       </div>
 
-                      <div className="mt-4 flex items-center gap-2 pt-3 border-t border-slate-100">
+                      <div className="mt-4 flex items-center gap-2 border-t border-black/10 pt-3 dark:border-white/10">
                         {firstSet && (
                           <button
+                            type="button"
                             onClick={() => startTest(firstSet)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90 active:scale-95 dark:bg-white dark:text-black"
                           >
-                            <Zap className="h-3.5 w-3.5 text-sky-400" />
+                            <Zap className="h-3.5 w-3.5 text-[#ff2d37] dark:text-[#d71921]" />
                             <span>Timed Set 1</span>
                           </button>
                         )}
                         <button
+                          type="button"
                           onClick={() => {
                             setTopicSectionFilter(secId);
                             setActiveTab('topics');
                           }}
-                          className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          className="rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-white/15 dark:text-zinc-200 dark:hover:bg-white/10"
                         >
                           Topics
                         </button>
@@ -472,61 +502,62 @@ export function App() {
               </div>
             </section>
 
-            {/* Featured Mini AFCATs */}
             <section>
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <h2 className="text-lg font-bold text-zinc-950 dark:text-white">
                     Mini AFCAT Mock Tests (10 Qs × 4 Sections)
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    40-question balanced drills (10 English, 10 GK, 10 Maths, 10 Reasoning) with zero overlap across all {MINI_AFCAT_TESTS.length} sets
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    40-question balanced drills with zero overlap across all {MINI_AFCAT_TESTS.length}{' '}
+                    sets
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('mini')}
-                  className="text-xs font-semibold text-sky-700 hover:text-sky-900"
+                  className="text-xs font-semibold text-[#d71921] hover:underline dark:text-[#ff2d37]"
                 >
-                  Explore all {MINI_AFCAT_TESTS.length} Mini AFCATs →
+                  Explore all {MINI_AFCAT_TESTS.length} →
                 </button>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {MINI_AFCAT_TESTS.slice(0, 6).map(renderTestCard)}
+                {MINI_AFCAT_TESTS.slice(0, 6).map((t, i) => renderTestCard(t, i))}
               </div>
             </section>
           </div>
         )}
 
-        {/* ==================== MINI AFCATs TAB ==================== */}
         {activeTab === 'mini' && (
           <div className="space-y-6">
-            {/* Custom Mini AFCAT Generator */}
-            <section className="rounded-2xl border border-sky-200 bg-gradient-to-br from-white to-sky-50/50 p-5 shadow-xs sm:p-6">
+            <section className="animate-nothing-rise rounded-3xl border border-black/10 bg-white p-5 sm:p-6 dark:border-white/10 dark:bg-[#0c0c0e]">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-800">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d71921]/25 bg-[#d71921]/10 px-2.5 py-0.5 text-xs font-bold text-[#d71921] dark:text-[#ff2d37]">
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>Custom Mini AFCAT Builder</span>
                   </div>
-                  <h2 className="mt-2 text-lg font-bold text-slate-900">
+                  <h2 className="mt-2 text-lg font-bold text-zinc-950 dark:text-white">
                     Generate an On-Demand Mini AFCAT Test
                   </h2>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Mix fresh unattempted PYQs from all 4 sections with proportional AFCAT timing (1.2 min/question).
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    Mix fresh unattempted PYQs from all 4 sections with proportional timing (1.2
+                    min/Q).
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1">
+                  <div className="flex items-center gap-1 rounded-full border border-black/10 bg-[#f4f4f6] p-1 dark:border-white/10 dark:bg-black">
                     {[5, 10, 12, 15].map((n) => (
                       <button
                         key={n}
+                        type="button"
                         onClick={() => setCustomPerSection(n)}
-                        className={`rounded-lg px-2.5 py-1.5 text-xs font-bold font-mono-num transition ${
+                        className={`rounded-full px-2.5 py-1.5 text-xs font-bold font-mono-num transition ${
                           customPerSection === n
-                            ? 'bg-slate-900 text-white'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'bg-zinc-950 text-white dark:bg-white dark:text-black'
+                            : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                         }`}
                       >
                         {n}/sec
@@ -540,11 +571,12 @@ export function App() {
                       return (
                         <button
                           key={sec}
+                          type="button"
                           onClick={() => toggleCustomSection(sec)}
-                          className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                          className={`rounded-full border px-2.5 py-1.5 text-xs font-semibold transition ${
                             active
-                              ? 'border-sky-600 bg-sky-600 text-white'
-                              : 'border-slate-200 bg-white text-slate-500'
+                              ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-black'
+                              : 'border-black/15 text-zinc-500 dark:border-white/15 dark:text-zinc-400'
                           }`}
                         >
                           {SECTION_META[sec].shortName}
@@ -553,17 +585,18 @@ export function App() {
                     })}
                   </div>
 
-                  <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+                  <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     <input
                       type="checkbox"
                       checked={customFreshOnly}
                       onChange={(e) => setCustomFreshOnly(e.target.checked)}
-                      className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                      className="rounded border-zinc-400"
                     />
-                    <span>Prioritize unattempted</span>
+                    <span>Unattempted first</span>
                   </label>
 
                   <button
+                    type="button"
                     onClick={() =>
                       startTest(
                         buildCustomMiniTest(
@@ -574,47 +607,40 @@ export function App() {
                         )
                       )
                     }
-                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-slate-800"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#d71921] px-4 py-2.5 text-xs font-bold text-white transition hover:brightness-110 active:scale-95 dark:bg-[#ff2d37]"
                   >
-                    <Shuffle className="h-3.5 w-3.5 text-sky-400" />
-                    <span>
-                      Launch ({customPerSection * customSections.length} Qs)
-                    </span>
+                    <Shuffle className="h-3.5 w-3.5" />
+                    <span>Launch ({customPerSection * customSections.length} Qs)</span>
                   </button>
                 </div>
               </div>
             </section>
 
-            {/* All 23 Curated Mini AFCATs */}
             <div>
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-slate-900">
-                    All Mini AFCAT Mocks ({MINI_AFCAT_TESTS.length} Sets)
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Each set contains 10 English + 10 GK + 10 Maths + 10 Reasoning (40 Qs • 48 Mins • 120 Marks)
-                  </p>
-                </div>
+              <div className="mb-4">
+                <h2 className="text-xl font-bold text-zinc-950 dark:text-white">
+                  All Mini AFCAT Mocks ({MINI_AFCAT_TESTS.length} Sets)
+                </h2>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  10 English + 10 GK + 10 Maths + 10 Reasoning (40 Qs • 48 Mins • 120 Marks)
+                </p>
               </div>
-
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {MINI_AFCAT_TESTS.map(renderTestCard)}
+                {MINI_AFCAT_TESTS.map((t, i) => renderTestCard(t, i))}
               </div>
             </div>
           </div>
         )}
 
-        {/* ==================== SECTIONAL & FULL PYQ TAB ==================== */}
         {activeTab === 'sectional' && (
           <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">
+                <h2 className="text-xl font-bold text-zinc-950 dark:text-white">
                   Separate Timed Sectional Tests &amp; Full 100-Q Mocks
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Build speed and accuracy in one section at a time, or take a full 2-hour 300-mark AFCAT simulator
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Build speed per section or take a full 2-hour 300-mark simulator
                 </p>
               </div>
 
@@ -623,19 +649,20 @@ export function App() {
                   [
                     ['all', 'All Tests'],
                     ['english', 'English'],
-                    ['gk', 'General Awareness'],
-                    ['maths', 'Numerical Ability'],
+                    ['gk', 'GK'],
+                    ['maths', 'Maths'],
                     ['reasoning', 'Reasoning'],
-                    ['full', 'Full 100-Q Mocks'],
+                    ['full', 'Full 100-Q'],
                   ] as Array<[SectionId | 'all' | 'full', string]>
                 ).map(([key, label]) => (
                   <button
                     key={key}
+                    type="button"
                     onClick={() => setSectionalFilter(key)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                       sectionalFilter === key
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                        ? 'bg-zinc-950 text-white dark:bg-white dark:text-black'
+                        : 'border border-black/15 bg-white text-zinc-600 dark:border-white/15 dark:bg-[#0c0c0e] dark:text-zinc-300'
                     }`}
                   >
                     {label}
@@ -646,51 +673,50 @@ export function App() {
 
             {(sectionalFilter === 'all' || sectionalFilter === 'full') && (
               <section className="space-y-3">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-                  Full-Length 100-Question AFCAT Simulators (120 Mins • 300 Marks)
+                <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500">
+                  Full-Length 100-Question AFCAT Simulators
                 </h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {FULL_PYQ_MOCKS.map(renderTestCard)}
+                  {FULL_PYQ_MOCKS.map((t, i) => renderTestCard(t, i))}
                 </div>
               </section>
             )}
 
             {sectionalFilter !== 'full' && (
               <section className="space-y-3">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500">
                   Sectional Timed Tests
                 </h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {SECTIONAL_TESTS.filter(
                     (t) => sectionalFilter === 'all' || t.section === sectionalFilter
-                  ).map(renderTestCard)}
+                  ).map((t, i) => renderTestCard(t, i))}
                 </div>
               </section>
             )}
           </div>
         )}
 
-        {/* ==================== TOPIC PRACTICE TAB ==================== */}
         {activeTab === 'topics' && (
           <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">
+                <h2 className="text-xl font-bold text-zinc-950 dark:text-white">
                   Topic-Wise Question Bank &amp; Drills
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Choose Study Mode (untimed with instant step-by-step solutions) or Timed Sprint for any AFCAT topic
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Study Mode (untimed with instant solutions) or Timed Sprint
                 </p>
               </div>
 
               <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
                 <input
                   type="text"
                   value={topicSearch}
                   onChange={(e) => setTopicSearch(e.target.value)}
-                  placeholder="Search topics (e.g. Probability, Defence)..."
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-800 focus:border-sky-500 focus:outline-none"
+                  placeholder="Search topics..."
+                  className="w-full rounded-full border border-black/15 bg-white py-2 pl-9 pr-3 text-xs text-zinc-900 focus:outline-none dark:border-white/15 dark:bg-[#0c0c0e] dark:text-white"
                 />
               </div>
             </div>
@@ -698,20 +724,21 @@ export function App() {
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
-                  ['all', `All Topics (${TOPIC_GROUPS.length})`],
+                  ['all', `All (${TOPIC_GROUPS.length})`],
                   ['english', 'English'],
-                  ['gk', 'General Awareness'],
-                  ['maths', 'Numerical Ability'],
+                  ['gk', 'GK'],
+                  ['maths', 'Maths'],
                   ['reasoning', 'Reasoning'],
                 ] as Array<[SectionId | 'all', string]>
               ).map(([key, label]) => (
                 <button
                   key={key}
+                  type="button"
                   onClick={() => setTopicSectionFilter(key)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                     topicSectionFilter === key
-                      ? 'bg-slate-900 text-white'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                      ? 'bg-zinc-950 text-white dark:bg-white dark:text-black'
+                      : 'border border-black/15 bg-white text-zinc-600 dark:border-white/15 dark:bg-[#0c0c0e] dark:text-zinc-300'
                   }`}
                 >
                   {label}
@@ -720,7 +747,7 @@ export function App() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {filteredTopics.map((group) => {
+              {filteredTopics.map((group, idx) => {
                 const meta = SECTION_META[group.section];
                 const stats = topicAccuracyMap.get(`${group.section}::${group.topic}`);
                 const acc =
@@ -733,45 +760,48 @@ export function App() {
                 return (
                   <div
                     key={`${group.section}-${group.topic}`}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                    style={{ animationDelay: `${Math.min(idx * 25, 240)}ms` }}
+                    className="animate-nothing-rise flex flex-col justify-between rounded-3xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-[#0c0c0e]"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
+                        >
                           {meta.shortName}
                         </span>
                         {acc !== null && (
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 font-mono-num">
-                            {acc}% Acc ({stats!.correct}/{stats!.attempted})
+                          <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-bold text-zinc-700 font-mono-num dark:bg-zinc-900 dark:text-zinc-200">
+                            {acc}% ({stats!.correct}/{stats!.attempted})
                           </span>
                         )}
                       </div>
 
-                      <h3 className="mt-3 text-base font-bold text-slate-900">{group.topic}</h3>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {group.questionIds.length} solved PYQs • Years {minY === maxY ? maxY : `${minY}–${maxY}`}
+                      <h3 className="mt-3 text-base font-bold text-zinc-950 dark:text-white">
+                        {group.topic}
+                      </h3>
+                      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        {group.questionIds.length} PYQs •{' '}
+                        {minY === maxY ? maxY : `${minY}–${maxY}`}
                       </p>
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3.5">
+                    <div className="mt-4 grid grid-cols-2 gap-2 border-t border-black/10 pt-3.5 dark:border-white/10">
                       <button
+                        type="button"
                         onClick={() =>
                           startTest(
-                            buildTopicTest(
-                              group.section,
-                              group.topic,
-                              group.questionIds,
-                              false
-                            )
+                            buildTopicTest(group.section, group.topic, group.questionIds, false)
                           )
                         }
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 dark:border-white/15 dark:text-zinc-200 dark:hover:bg-white/10"
                       >
-                        <BookOpen className="h-3.5 w-3.5 text-sky-600" />
-                        <span>Study ({Math.min(group.questionIds.length, group.questionIds.length)})</span>
+                        <BookOpen className="h-3.5 w-3.5" />
+                        <span>Study ({group.questionIds.length})</span>
                       </button>
 
                       <button
+                        type="button"
                         onClick={() =>
                           startTest(
                             buildTopicTest(
@@ -783,9 +813,9 @@ export function App() {
                             )
                           )
                         }
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-white dark:text-black"
                       >
-                        <Flame className="h-3.5 w-3.5 text-amber-400" />
+                        <Flame className="h-3.5 w-3.5 text-[#ff2d37] dark:text-[#d71921]" />
                         <span>Timed ({Math.min(20, group.questionIds.length)} Qs)</span>
                       </button>
                     </div>
@@ -796,7 +826,6 @@ export function App() {
           </div>
         )}
 
-        {/* ==================== ANALYTICS TAB ==================== */}
         {activeTab === 'analytics' && (
           <OverallAnalytics
             results={results}
